@@ -10,7 +10,7 @@ Checked in December 2026. Tools change; if a command's help disagrees with this 
 | `~/.npm/_cacache` | `npm cache clean --force` | The docs see reclaiming disk space as the only reason to do this, and the command itself demands `--force`. Leave `~/.npm/_npx` alone, running tools may live there |
 | pip cache | `python3 -m pip cache purge` | |
 | Swift package `.build` | `swift package --package-path <project> clean` | First check that no program runs from `.build` |
-| Cargo `target` | `cargo clean --manifest-path <project>/Cargo.toml --dry-run`, then without `--dry-run` | Not while cargo or rustc is running, or a program runs from `target` |
+| Cargo `target` | `cargo clean --manifest-path <project>/Cargo.toml --dry-run`, then without `--dry-run` | Not while cargo or rustc is running, or a program runs from `target`. It removes the whole folder, so look for packaged installers (`.dmg`, `.app`, `.apk`) in it first |
 | Go build cache | `go clean -cache` | `-modcache` also removes downloaded modules |
 | Hugging Face | `hf cache ls`, `hf cache prune --dry-run` | Ask before removing a whole model |
 | Simulators without a runtime | `xcrun simctl delete unavailable` | |
@@ -26,6 +26,7 @@ Checked in December 2026. Tools change; if a command's help disagrees with this 
 | Android and game emulators | One large disk image with all apps and logins |
 | Local AI models | Can be downloaded again, but tens of gigabytes. Scripts may refer to them by path |
 | Scratch folders of AI agents | Often the largest item on a developer's disk, with test exports, frames and debug symbols. Only from sessions that have ended |
+| Leftovers of app updates, such as an `updates` folder in `Application Support` | Can hold a complete second copy of the app. Compare its version with the installed one: the same or older is a leftover, newer is an update still waiting |
 | Apps | Use the app's own uninstaller if it has one. Copy documents that only exist locally first: some cloud-based apps keep files that were never uploaded in their support folder |
 
 ## Usually leave alone

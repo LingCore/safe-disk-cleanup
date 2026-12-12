@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS with Python 3.9 or later (the one in Apple's Command Line Tools is enough). The move tool needs a second volume with free space.
 metadata:
   author: LingCore
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Safe disk cleanup
@@ -62,7 +62,7 @@ Answer four questions for every candidate. `references/locations.md` covers comm
 - **What is it, and what made it?** If you cannot say, leave it.
 - **Does it come back by itself?** Build output does. Chats, session logs, virtual machines, app data inside simulators, signing keys and licence files do not. Something that would have to be downloaded again by the tens of gigabytes is also a question for the user.
 - **Is anything using it?** An old modification date does not prove that nobody does: programs get started from folders that have not changed for days. Look at paths in `ps`, at `lsof`, and at project settings that point there.
-- **Is something else mixed in?** "Temporary" folders sometimes hold the only backup of a licence or a key.
+- **Is something else mixed in?** "Temporary" folders sometimes hold the only backup of a licence or a key, and build folders sometimes hold finished installers that a clean command would take along.
 
 Scratch folders of AI agents belong to a session. Find out which, and leave sessions that are still running alone.
 
@@ -101,11 +101,13 @@ One batch at a time, with a look at `df` in between. Stop and report when someth
 
 **Virtual machines** are moved with their own app's command, after a real shutdown. Check that yourself, because closing the window often only suspends the machine: look at the state the app reports, and for leftover memory files in the bundle. Make a verified copy on the other disk first, move, then boot once.
 
+**Cleaning the other disk itself:** there is nowhere left to move things to, so a removal there is final. If that disk has room, leave it. Otherwise ask about each item, and before removing a spare copy check that the original is there and works.
+
 **No second disk?** `/usr/bin/trash /full/path` (macOS 15 or later) can be undone too, but frees nothing until the Trash is emptied. Leave the emptying to the user.
 
 ### 5. Check and report
 
-Go by the difference in `df`, not by the sum of what was removed. If they do not match, say so.
+Go by the difference in `df`, not by the sum of what was removed. If they do not match, say so. A common reason: an uninstaller only moved the app to the Trash, so the space comes back once the user empties it.
 
 Keep the report short:
 
