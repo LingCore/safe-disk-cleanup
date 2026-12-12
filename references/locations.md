@@ -1,0 +1,51 @@
+# Common places: what they are and how to clean them
+
+Checked in December 2026. Tools change; if a command's help disagrees with this file, believe the help.
+
+## Tier A: there is an official command
+
+| Place | Command | Notes |
+|---|---|---|
+| `~/.cache/uv` | `uv cache prune` | Documented as safe to run periodically. The docs say it is "never safe" to modify the cache folder directly. Waits while other uv commands run; do not add `--force` |
+| `~/.npm/_cacache` | `npm cache clean --force` | The docs see reclaiming disk space as the only reason to do this, and the command itself demands `--force`. Leave `~/.npm/_npx` alone, running tools may live there |
+| pip cache | `python3 -m pip cache purge` | |
+| Swift package `.build` | `swift package --package-path <project> clean` | First check that no program runs from `.build` |
+| Cargo `target` | `cargo clean --manifest-path <project>/Cargo.toml --dry-run`, then without `--dry-run` | Not while cargo or rustc is running, or a program runs from `target` |
+| Go build cache | `go clean -cache` | `-modcache` also removes downloaded modules |
+| Hugging Face | `hf cache ls`, `hf cache prune --dry-run` | Ask before removing a whole model |
+| Simulators without a runtime | `xcrun simctl delete unavailable` | |
+
+## Tier C: ask first
+
+| Place | What to know |
+|---|---|
+| Simulator runtimes | `xcrun simctl runtime list -v`, then `xcrun simctl runtime delete <id> --dry-run`. Around 8 GB each, downloaded again when needed. Two entries with the same version can serve different devices, so they are not duplicates |
+| `~/Library/Developer/CoreSimulator` | Use Xcode's device window or `simctl`, not the Finder. `simctl erase` also wipes the apps' data |
+| Virtual machines (`.pvm`, `.utm`, `.vmwarevm`) | Never delete to save space. Move with the app's own function after a real shutdown, for example `prlctl move "<name>" --dst <folder>` for Parallels |
+| Android virtual devices, `~/.android/avd` | Delete with Android Studio's device manager or `avdmanager`. For a move, the `.ini` beside the device holds its path |
+| Android and game emulators | One large disk image with all apps and logins |
+| Local AI models | Can be downloaded again, but tens of gigabytes. Scripts may refer to them by path |
+| Scratch folders of AI agents | Often the largest item on a developer's disk, with test exports, frames and debug symbols. Only from sessions that have ended |
+| Apps | Use the app's own uninstaller if it has one. Copy documents that only exist locally first: some cloud-based apps keep files that were never uploaded in their support folder |
+
+## Usually leave alone
+
+- `~/.cargo/registry`: Cargo restores it by unpacking or downloading again, so it soon grows back. Not while something is building.
+- `~/.gradle/caches`: Gradle cleans it by itself after 7 or 30 days.
+- `~/.cache/vcpkg/archives`: the docs do not say whether it may be deleted. It holds finished builds that can take hours to make again.
+- `/private/var/folders/**`: caches and temporary files managed by the system.
+- Browser caches: clean them in the browser's settings. Never touch the profile in `Application Support`.
+- `~/Library/Developer/Xcode/DerivedData`: can be made again, but quit Xcode first.
+
+## Tier D: do not touch
+
+`~/.ssh`, `~/.gnupg`, keychains, mail, messages, photo and music libraries, chat apps' data, session logs and memory of AI agents, licence files, `~/Library/Mobile Documents` (iCloud: deleting here deletes on every device; the same goes for Desktop and Documents while iCloud syncs them).
+
+## Sources
+
+- Accidents: <https://www.docker.com/blog/coding-agent-horror-stories-the-rm-rf-incident/>, <https://www.pcworld.com/article/3208043/the-one-command-you-should-never-let-claude-code-or-codex-run.html>
+- uv: <https://docs.astral.sh/uv/concepts/cache/> · npm: <https://docs.npmjs.com/cli/v12/commands/npm-cache> · pip: <https://pip.pypa.io/en/stable/cli/pip_cache/>
+- Cargo: <https://doc.rust-lang.org/cargo/guide/cargo-home.html>, <https://doc.rust-lang.org/cargo/commands/cargo-clean.html> · Go: <https://pkg.go.dev/cmd/go>
+- Gradle: <https://docs.gradle.org/current/userguide/directory_layout.html> · vcpkg: <https://learn.microsoft.com/en-us/vcpkg/consume/binary-caching-overview> · Hugging Face: <https://huggingface.co/docs/huggingface_hub/guides/manage-cache>
+- Xcode folders, with answers by Apple engineers: <https://developer.apple.com/forums/thread/812408>
+- Storage and the Trash: <https://support.apple.com/en-us/102624>, <https://eclecticlight.co/2026/11/10/dumpster-diving-how-the-trash-works/>

@@ -1,0 +1,4 @@
+# private notes about one machine, never to be published
+references/local-notes.md
+__pycache__/
+.DS_Store
