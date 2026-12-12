@@ -1,6 +1,29 @@
-# Common places: what they are and how to clean them
+# macOS
 
 Checked in December 2026. Tools change; if a command's help disagrees with this file, believe the help.
+
+## Measure
+
+```bash
+df -h /System/Volumes/Data /Volumes/*           # the Data volume tells the truth, not /
+tmutil listlocalsnapshots /System/Volumes/Data  # with snapshots, removed files do not free space at once
+tmutil destinationinfo                          # is there a backup at all?
+cd / && du -xhd1 "$HOME" 2>/dev/null | sort -rh | head -40
+```
+
+`-x` stays on one volume. BSD `du` refuses `-a` together with `-d`; with `2>/dev/null` that error looks like an empty folder.
+
+`du` counts APFS clones in full: a browser's `code_sign_clone` folder can show 28 GB and own 0.01 GB. Use `safeclean.py size` for big items.
+
+## Also never
+
+- `simctl delete all`, `tmutil delete…`, `diskutil erase…`, `diskutil apfs delete…`: far too broad, or they remove backups.
+- For a folder literally named `~`, `rm -rf ~` removes the home folder.
+- Names that begin with `-` are read as options. Use absolute paths, `./` or `--`.
+
+To remove your own scratch files: `ls` them, then `/bin/rm -r -- /full/literal/path`.
+
+**No second disk?** `/usr/bin/trash /full/path` (macOS 15 or later) can be undone too, but frees nothing until the Trash is emptied. Leave the emptying to the user.
 
 ## Tier A: there is an official command
 
@@ -13,12 +36,12 @@ Checked in December 2026. Tools change; if a command's help disagrees with this 
 | Cargo `target` | `cargo clean --manifest-path <project>/Cargo.toml --dry-run`, then without `--dry-run` | Not while cargo or rustc is running, or a program runs from `target`. It removes the whole folder, so look for packaged installers (`.dmg`, `.app`, `.apk`) in it first |
 | Go build cache | `go clean -cache` | `-modcache` also removes downloaded modules |
 | Hugging Face | `hf cache ls`, `hf cache prune --dry-run` | Ask before removing a whole model |
-| Simulators without a runtime | `xcrun simctl delete unavailable` | |
 
 ## Tier C: ask first
 
 | Place | What to know |
 |---|---|
+| Simulators the current Xcode cannot run | `xcrun simctl list devices unavailable` shows them, `xcrun simctl delete unavailable` deletes them with their apps' data. After an Xcode update these can be simulators the user still needs, so show the list first |
 | Simulator runtimes | `xcrun simctl runtime list -v`, then `xcrun simctl runtime delete <id> --dry-run`. Around 8 GB each, downloaded again when needed. Two entries with the same version can serve different devices, so they are not duplicates |
 | `~/Library/Developer/CoreSimulator` | Use Xcode's device window or `simctl`, not the Finder. `simctl erase` also wipes the apps' data |
 | Virtual machines (`.pvm`, `.utm`, `.vmwarevm`) | Never delete to save space. Move with the app's own function after a real shutdown, for example `prlctl move "<name>" --dst <folder>` for Parallels |
